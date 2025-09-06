@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoFinds – Sustainable Marketplace</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: #f0fdf4;
+      color: #1e293b;
+    }
+    header {
+      background: linear-gradient(135deg, #047857, #065f46);
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: bold;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+    }
+    header img {
+      width: 32px; height: 32px;
+    }
+    nav {
+      display: flex;
+      justify-content: space-around;
+      background: #bbf7d0;
+      padding: 0.6rem;
+      border-bottom: 2px solid #86efac;
+    }
+    nav button {
+      background: none;
+      border: none;
+      font-size: 1rem;
+      cursor: pointer;
+      color: #065f46;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    nav button:hover {
+      color: #047857;
+      transform: scale(1.05);
+    }
+    .container {
+      padding: 1rem;
+      max-width: 1000px;
+      margin: auto;
+    }
+    .hidden { display: none; }
+    input, select, textarea, button {
+      width: 100%; padding: 10px; margin: 6px 0;
+      border-radius: 8px; border: 1px solid #cbd5e1;
+      font-size: 0.95rem;
+    }
+    button.btn {
+      background: #047857; color: white; border: none;
+      font-size: 1rem; font-weight: bold;
+      cursor: pointer; transition: 0.3s;
+    }
+    button.btn:hover {
+      background: #065f46; transform: translateY(-2px);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.2rem;
+      margin-top: 1rem;
+    }
+    .card {
+      background: white; border-radius: 14px;
+      padding: 1rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.15);
+    }
+    .card img {
+      width: 100%; height: 160px; object-fit: cover;
+      border-radius: 10px;
+    }
+    .card h3 {
+      margin: 0.6rem 0; color: #065f46;
+    }
+    .flex-between {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 10px;
+    }
+    /* Detail Page */
+    #detail img {
+      border-radius: 14px; margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <img src="https://cdn-icons-png.flaticon.com/512/2907/2907253.png" alt="leaf logo">
+  EcoFinds
+</header>
+
+<nav id="navbar" class="hidden">
+  <button onclick="navigate('feed')">🌍 Feed</button>
+  <button onclick="navigate('myListings')">📦 My Listings</button>
+  <button onclick="navigate('cart')">🛒 Cart</button>
+  <button onclick="navigate('orders')">📝 Purchases</button>
+  <button onclick="navigate('profile')">👤 Profile</button>
+</nav>
+
+<div class="container">
+
+  <!-- LOGIN -->
+  <section id="login">
+    <h2>Login / Signup</h2>
+    <input type="email" id="loginEmail" placeholder="Email">
+    <input type="password" id="loginPass" placeholder="Password">
+    <button class="btn" onclick="login()">Login / Signup</button>
+  </section>
+
+  <!-- FEED -->
+  <section id="feed" class="hidden">
+    <div class="flex-between">
+      <input type="text" id="search" placeholder="🔎 Search products..." oninput="renderFeed()">
+      <select id="filter" onchange="renderFeed()">
+        <option value="">All</option>
+        <option>Electronics</option><option>Fashion</option><option>Home</option><option>Books</option><option>Sports</option>
+      </select>
+    </div>
+    <div class="grid" id="feedGrid"></div>
+    <button class="btn" onclick="navigate('addProduct')">+ Add Product</button>
+  </section>
+
+  <!-- ADD PRODUCT -->
+  <section id="addProduct" class="hidden">
+    <h2>Add Product</h2>
+    <input id="prodTitle" placeholder="Product Title">
+    <select id="prodCategory">
+      <option>Electronics</option><option>Fashion</option><option>Home</option><option>Books</option><option>Sports</option>
+    </select>
+    <textarea id="prodDesc" placeholder="Description"></textarea>
+    <input type="number" id="prodPrice" placeholder="Price">
+    <input id="prodImage" placeholder="Image URL (optional)">
+    <button class="btn" onclick="addProduct()">Submit</button>
+  </section>
+
+  <!-- MY LISTINGS -->
+  <section id="myListings" class="hidden">
+    <h2>My Listings</h2>
+    <div id="myGrid" class="grid"></div>
+  </section>
+
+  <!-- PRODUCT DETAIL -->
+  <section id="detail" class="hidden">
+    <button onclick="navigate('feed')">← Back</button>
+    <img id="detailImg" style="width:100%;height:220px;object-fit:cover;">
+    <h2 id="detailTitle"></h2>
+    <p id="detailCategory"></p>
+    <p id="detailDesc"></p>
+    <p id="detailPrice" style="font-weight:bold;color:#047857;"></p>
+    <button class="btn" id="detailAdd"></button>
+  </section>
+
+  <!-- CART -->
+  <section id="cart" class="hidden">
+    <h2>Your Cart</h2>
+    <div id="cartItems"></div>
+    <button class="btn" onclick="checkout()">Checkout</button>
+  </section>
+
+  <!-- ORDERS -->
+  <section id="orders" class="hidden">
+    <h2>Previous Purchases</h2>
+    <div id="ordersList"></div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="profile" class="hidden">
+    <h2>Your Profile</h2>
+    <input id="profileName" placeholder="Username">
+    <input id="profileEmail" disabled>
+    <input id="profilePass" placeholder="Password">
+    <button class="btn" onclick="saveProfile()">Save</button>
+  </section>
+
+</div>
+
+<script>
+let users = JSON.parse(localStorage.getItem("users")||"{}");
+let products = JSON.parse(localStorage.getItem("products")||"[]");
+let carts = JSON.parse(localStorage.getItem("carts")||"{}");
+let orders = JSON.parse(localStorage.getItem("orders")||"{}");
+let currentUser = null;
+
+// preload sample eco products
+if(products.length===0){
+  products = [
+    {id:"1",title:"Reusable Bamboo Bottle",category:"Home",description:"Eco-friendly bamboo water bottle.",price:499,image:"https://images.unsplash.com/photo-1617196038533-5b5c1a5f1e1e",owner:"demo"},
+    {id:"2",title:"Organic Cotton Tote Bag",category:"Fashion",description:"Reusable tote bag for daily use.",price:299,image:"https://images.unsplash.com/photo-1598032894240-7f7a6a99f9fa",owner:"demo"},
+    {id:"3",title:"Solar Power Bank",category:"Electronics",description:"Portable solar charger for phones.",price:1299,image:"https://images.unsplash.com/photo-1509395176047-4a66953fd231",owner:"demo"}
+  ];
+  localStorage.setItem("products",JSON.stringify(products));
+}
+
+// NAVIGATION
+function navigate(page){
+  document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+  document.getElementById(page).classList.remove("hidden");
+  if(page!=="login") document.getElementById("navbar").classList.remove("hidden");
+  if(page==="feed") renderFeed();
+  if(page==="myListings") renderMyListings();
+  if(page==="cart") renderCart();
+  if(page==="orders") renderOrders();
+  if(page==="profile") loadProfile();
+}
+
+// LOGIN
+function login(){
+  let email=document.getElementById("loginEmail").value;
+  let pass=document.getElementById("loginPass").value;
+  if(!users[email]) users[email]={email,password:pass,username:email.split("@")[0]};
+  if(users[email].password!==pass){alert("Wrong password");return;}
+  currentUser=users[email];
+  localStorage.setItem("users",JSON.stringify(users));
+  navigate("feed");
+}
+
+// FEED
+function renderFeed(){
+  let search=document.getElementById("search").value.toLowerCase();
+  let cat=document.getElementById("filter").value;
+  let grid=document.getElementById("feedGrid"); grid.innerHTML="";
+  products.filter(p=>(!cat||p.category===cat)&&p.title.toLowerCase().includes(search)).forEach(p=>{
+    let div=document.createElement("div"); div.className="card";
+    div.innerHTML=`<img src="${p.image||'https://placehold.co/300x200'}"><h3>${p.title}</h3><p>₹${p.price}</p>`;
+    div.onclick=()=>showDetail(p.id); grid.appendChild(div);
+  });
+}
+function showDetail(id){
+  let p=products.find(x=>x.id===id);
+  document.getElementById("detailImg").src=p.image||"https://placehold.co/300x200";
+  document.getElementById("detailTitle").textContent=p.title;
+  document.getElementById("detailCategory").textContent="Category: "+p.category;
+  document.getElementById("detailDesc").textContent=p.description;
+  document.getElementById("detailPrice").textContent="₹"+p.price;
+  document.getElementById("detailAdd").textContent="Add to Cart";
+  document.getElementById("detailAdd").onclick=()=>addToCart(p.id);
+  navigate("detail");
+}
+
+// ADD PRODUCT
+function addProduct(){
+  let id=Date.now().toString();
+  let p={id,title:prodTitle.value,category:prodCategory.value,description:prodDesc.value,price:parseInt(prodPrice.value),image:prodImage.value,owner:currentUser.email};
+  products.push(p); localStorage.setItem("products",JSON.stringify(products));
+  navigate("feed");
+}
+
+// MY LISTINGS
+function renderMyListings(){
+  let grid=document.getElementById("myGrid"); grid.innerHTML="";
+  products.filter(p=>p.owner===currentUser.email).forEach(p=>{
+    let div=document.createElement("div"); div.className="card";
+    div.innerHTML=`<img src="${p.image||'https://placehold.co/300x200'}"><h3>${p.title}</h3><p>₹${p.price}</p>
+    <button class="btn" onclick="deleteProduct('${p.id}')">Delete</button>`;
+    grid.appendChild(div);
+  });
+}
+function deleteProduct(id){
+  products=products.filter(p=>p.id!==id); localStorage.setItem("products",JSON.stringify(products));
+  renderMyListings();
+}
+
+// CART
+function addToCart(id){
+  if(!carts[currentUser.email]) carts[currentUser.email]=[];
+  carts[currentUser.email].push({id,qty:1});
+  localStorage.setItem("carts",JSON.stringify(carts));
+  alert("Added to cart");
+}
+function renderCart(){
+  let list=document.getElementById("cartItems"); list.innerHTML="";
+  (carts[currentUser.email]||[]).forEach(item=>{
+    let p=products.find(x=>x.id===item.id);
+    list.innerHTML+=`<div class="card"><h3>${p.title}</h3><p>₹${p.price}</p></div>`;
+  });
+}
+function checkout(){
+  let cart=carts[currentUser.email]||[];
+  if(!orders[currentUser.email]) orders[currentUser.email]=[];
+  orders[currentUser.email].push({date:new Date().toLocaleString(),items:cart.map(c=>products.find(p=>p.id===c.id))});
+  carts[currentUser.email]=[];
+  localStorage.setItem("carts",JSON.stringify(carts));
+  localStorage.setItem("orders",JSON.stringify(orders));
+  alert("Checkout successful");
+  navigate("orders");
+}
+
+// ORDERS
+function renderOrders(){
+  let list=document.getElementById("ordersList"); list.innerHTML="";
+  (orders[currentUser.email]||[]).forEach(o=>{
+    list.innerHTML+=`<div class="card"><p><b>${o.date}</b></p><p>${o.items.map(i=>i.title).join(", ")}</p></div>`;
+  });
+}
+
+// PROFILE
+function loadProfile(){
+  profileName.value=currentUser.username;
+  profileEmail.value=currentUser.email;
+  profilePass.value=currentUser.password;
+}
+function saveProfile(){
+  currentUser.username=profileName.value;
+  currentUser.password=profilePass.value;
+  users[currentUser.email]=currentUser;
+  localStorage.setItem("users",JSON.stringify(users));
+  alert("Profile updated");
+}
+</script>
+
+</body>
+</html>
